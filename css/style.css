@@ -1,0 +1,381 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Poppins:wght@300;500&display=swap');
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --gold: #f9d9a8;
+    --gold-dim: #c9a96e;
+    --cyan: #39c6d6;
+    --dark: #050508;
+    --text: #f0ece4;
+    --text-dim: rgba(240, 236, 228, 0.55);
+
+    /* Tamaños base — móvil primero */
+    --photo-size: 150px;
+    --photo-ring-outer: 168px;
+    --photo-ring-inner: 160px;
+    --title-size: 3.2rem;
+    --desc-size: 0.78rem;
+    --subtitle-size: 0.82rem;
+    --btn-size: 0.75rem;
+    --gap: 28px;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--dark);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ===== CANVAS PARTÍCULAS ===== */
+#particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ===== PÉTALOS ===== */
+.petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.petal {
+    position: absolute;
+    top: -20px;
+    border-radius: 50% 0 50% 0;
+    background: linear-gradient(135deg, rgba(249,217,168,0.6), rgba(255,200,150,0.3));
+    animation: petalFall linear infinite;
+}
+
+@keyframes petalFall {
+    0%   { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(105vh) rotate(720deg) translateX(60px); opacity: 0; }
+}
+
+/* ===== LAYOUT PRINCIPAL ===== */
+.main-content {
+    position: relative;
+    z-index: 2;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+    padding: max(40px, env(safe-area-inset-top)) 24px max(40px, env(safe-area-inset-bottom));
+}
+
+/* ===== MARCO DE FOTO ===== */
+.photo-wrapper {
+    position: relative;
+    width: var(--photo-size);
+    height: var(--photo-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.photo-ring {
+    position: absolute;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    animation: ringRotate linear infinite;
+}
+
+.photo-ring--outer {
+    width: var(--photo-ring-outer);
+    height: var(--photo-ring-outer);
+    border-color: rgba(249,217,168,0.25);
+    border-top-color: var(--gold);
+    border-right-color: var(--gold-dim);
+    animation-duration: 8s;
+    box-shadow: 0 0 20px rgba(249,217,168,0.15), inset 0 0 20px rgba(249,217,168,0.05);
+}
+
+.photo-ring--inner {
+    width: var(--photo-ring-inner);
+    height: var(--photo-ring-inner);
+    border-color: rgba(57,198,214,0.15);
+    border-bottom-color: var(--cyan);
+    border-left-color: rgba(57,198,214,0.4);
+    animation-duration: 5s;
+    animation-direction: reverse;
+}
+
+@keyframes ringRotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.photo-frame {
+    width: var(--photo-size);
+    height: var(--photo-size);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid rgba(249,217,168,0.3);
+    box-shadow:
+        0 0 30px rgba(249,217,168,0.2),
+        0 0 60px rgba(249,217,168,0.08),
+        inset 0 0 20px rgba(0,0,0,0.4);
+}
+
+.photo-frame .photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    image-rendering: -webkit-optimize-contrast;
+}
+
+.photo-placeholder {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: radial-gradient(circle, #141420, #050508);
+    color: rgba(249,217,168,0.5);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+}
+.photo-placeholder svg { width: 50px; height: 50px; opacity: 0.5; }
+.no-photo .photo { display: none; }
+.no-photo .photo-placeholder { display: flex; }
+
+/* Flores decorativas del marco */
+.frame-flower {
+    position: absolute;
+    color: var(--gold-dim);
+    font-size: 1rem;
+    animation: flowerFloat ease-in-out infinite;
+    opacity: 0.7;
+}
+.frame-flower--1 { top: -8px; left: 50%; transform: translateX(-50%); animation-duration: 3s; }
+.frame-flower--2 { right: -5px; top: 50%; transform: translateY(-50%); animation-duration: 3.5s; animation-delay: 0.5s; }
+.frame-flower--3 { bottom: -8px; left: 50%; transform: translateX(-50%); animation-duration: 4s; animation-delay: 1s; }
+.frame-flower--4 { left: -5px; top: 50%; transform: translateY(-50%); animation-duration: 3.2s; animation-delay: 1.5s; }
+
+@keyframes flowerFloat {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50%       { transform: translateX(-50%) scale(1.2); }
+}
+.frame-flower--2, .frame-flower--4 { animation-name: flowerFloatY; }
+@keyframes flowerFloatY {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50%       { transform: translateY(-50%) scale(1.2); }
+}
+
+/* ===== TEXTO ===== */
+.text-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    width: 100%;
+}
+
+.subtitle-top {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: var(--subtitle-size);
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    animation: fadeSlideUp 1.5s 0.3s both;
+}
+
+.greetings {
+    font-family: 'Poppins', sans-serif;
+    font-size: var(--title-size);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    animation: fadeSlideUp 1.2s 0.6s both;
+}
+
+.greetings span {
+    display: inline-block;
+    animation: glow 2.5s ease-in-out infinite;
+}
+@keyframes glow {
+    0%, 100% { color: #fff; text-shadow: 0 0 12px #39c6d6, 0 0 50px #39c6d6, 0 0 100px #39c6d6; }
+    10%, 90%  { color: #111; text-shadow: none; }
+}
+.greetings span:nth-child(2) { animation-delay: .2s; }
+.greetings span:nth-child(3) { animation-delay: .4s; }
+.greetings span:nth-child(4) { animation-delay: .6s; }
+.greetings span:nth-child(5) { animation-delay: .8s; }
+
+.description {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: var(--desc-size);
+    letter-spacing: 0.25em;
+    color: var(--gold-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeSlideUp 1.2s 0.9s both;
+}
+
+.heart {
+    color: #e86b8a;
+    animation: heartbeat 1.5s ease-in-out infinite;
+    font-size: 1.1rem;
+}
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15%       { transform: scale(1.3); }
+    30%       { transform: scale(1); }
+    45%       { transform: scale(1.15); }
+}
+
+/* ===== BOTÓN ===== */
+.botones {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    animation: fadeSlideUp 1.2s 1.2s both;
+}
+
+.botones a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-height: 44px; /* mínimo táctil recomendado */
+    padding: 12px 28px;
+    border: 1px solid rgba(249,217,168,0.3);
+    border-radius: 100px;
+    background: linear-gradient(135deg, rgba(249,217,168,0.08), rgba(57,198,214,0.06));
+    color: var(--gold);
+    font-family: 'Poppins', sans-serif;
+    font-size: var(--btn-size);
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.botones a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(249,217,168,0.15), rgba(57,198,214,0.1));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Hover solo en dispositivos con puntero real */
+@media (hover: hover) {
+    .botones a:hover::before { opacity: 1; }
+    .botones a:hover {
+        border-color: rgba(249,217,168,0.7);
+        box-shadow: 0 0 20px rgba(249,217,168,0.2), 0 0 40px rgba(249,217,168,0.08);
+        transform: translateY(-2px);
+    }
+    .botones a:hover .btn-icon { transform: translateX(4px); opacity: 1; }
+}
+
+/* Feedback visual al tocar */
+.botones a:active {
+    transform: scale(0.96);
+    border-color: rgba(249,217,168,0.6);
+}
+
+.btn-icon { transition: transform 0.3s ease; opacity: 0.7; }
+
+/* ===== ANIMACIONES ENTRADA ===== */
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TABLETS (600px+) ===== */
+@media screen and (min-width: 600px) {
+    :root {
+        --photo-size: 180px;
+        --photo-ring-outer: 200px;
+        --photo-ring-inner: 192px;
+        --title-size: 5rem;
+        --desc-size: 1rem;
+        --subtitle-size: 1rem;
+        --btn-size: 0.82rem;
+        --gap: 36px;
+    }
+}
+
+/* ===== DESKTOP (1024px+) ===== */
+@media screen and (min-width: 1024px) {
+    :root {
+        --photo-size: 200px;
+        --photo-ring-outer: 220px;
+        --photo-ring-inner: 212px;
+        --title-size: 5.5rem;
+        --desc-size: 1.1rem;
+        --subtitle-size: 1rem;
+        --gap: 40px;
+    }
+}
+
+/* ===== PANTALLAS MUY PEQUEÑAS (<360px, ej. iPhone SE) ===== */
+@media screen and (max-width: 359px) {
+    :root {
+        --photo-size: 120px;
+        --photo-ring-outer: 136px;
+        --photo-ring-inner: 130px;
+        --title-size: 2.8rem;
+        --desc-size: 0.7rem;
+        --gap: 20px;
+    }
+    .description { letter-spacing: 0.15em; }
+}
+
+/* ===== LANDSCAPE EN MÓVIL ===== */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .main-content {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px 24px;
+    }
+    :root {
+        --photo-size: 110px;
+        --photo-ring-outer: 126px;
+        --photo-ring-inner: 118px;
+        --title-size: 2.5rem;
+        --gap: 16px;
+    }
+    .text-section { flex: 1; min-width: 200px; }
+}

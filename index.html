@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="img/flowers.png" type="image/x-icon">
+    <link rel="apple-touch-icon" href="img/flowers.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#050508">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Flores">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+    <title>Flowers</title>
+</head>
+<body>
+
+    <!-- Canvas para partículas/estrellas -->
+    <canvas id="particles"></canvas>
+
+    <!-- Pétalos flotantes -->
+    <div class="petals-container" id="petals"></div>
+
+    <div class="main-content">
+
+        <!-- Foto con marco animado -->
+        <div class="photo-wrapper">
+            <div class="photo-ring photo-ring--outer"></div>
+            <div class="photo-ring photo-ring--inner"></div>
+            <div class="photo-frame">
+                <!-- 
+                    *** REEMPLAZA "img/tu-foto.jpg" con la ruta real de tu foto ***
+                    Puedes agregar tu imagen a la carpeta img/ y cambiar el src
+                -->
+                <img src="img/fer.jpeg" alt="foto" class="photo" onerror="this.parentElement.classList.add('no-photo')">
+                <div class="photo-placeholder">
+                    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="40" cy="28" r="14" stroke="#f9d9a8" stroke-width="1.5"/>
+                        <path d="M10 70c0-16.569 13.431-30 30-30s30 13.431 30 30" stroke="#f9d9a8" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <p>Tu foto aquí</p>
+                </div>
+            </div>
+            <!-- Flores decorativas alrededor del marco -->
+            <div class="frame-flower frame-flower--1">✿</div>
+            <div class="frame-flower frame-flower--2">❀</div>
+            <div class="frame-flower frame-flower--3">✾</div>
+            <div class="frame-flower frame-flower--4">✿</div>
+        </div>
+
+        <!-- Texto -->
+        <div class="text-section">
+            <p class="subtitle-top">para ti, con todo mi corazón</p>
+            <div class="greetings">
+                <span>H</span><span>o</span><span>l</span><span>a</span><span>!</span>
+            </div>
+            <div class="description">
+                <span>ESTE DETALLE ES PARA TI</span>
+                <span class="heart">♡</span>
+            </div>
+            <div class="button">
+                <button class="botones">
+                    <a href="flower.html">
+                        <span class="btn-text">CLICK AQUÍ</span>
+                        <span class="btn-icon">→</span>
+                    </a>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(reg => console.log('[PWA] SW registrado:', reg.scope))
+          .catch(err => console.warn('[PWA] Error SW:', err));
+      });
+    }
+    </script>
+
+    <script>
+    // ===== PARTÍCULAS / ESTRELLAS =====
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+    const stars = [];
+    const STAR_COUNT = 120;
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+        stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.5 + 0.3,
+            alpha: Math.random(),
+            speed: Math.random() * 0.4 + 0.1,
+            twinkleSpeed: Math.random() * 0.02 + 0.005,
+            twinkleDir: Math.random() > 0.5 ? 1 : -1
+        });
+    }
+
+    // Partículas de luz dorada que suben
+    const sparks = [];
+    for (let i = 0; i < 30; i++) {
+        sparks.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height + canvas.height,
+            r: Math.random() * 2 + 0.5,
+            alpha: Math.random() * 0.6 + 0.2,
+            speedY: Math.random() * 0.8 + 0.3,
+            speedX: (Math.random() - 0.5) * 0.4,
+            color: Math.random() > 0.5 ? '#f9d9a8' : '#39c6d6'
+        });
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Estrellas
+        stars.forEach(s => {
+            s.alpha += s.twinkleSpeed * s.twinkleDir;
+            if (s.alpha >= 1 || s.alpha <= 0.05) s.twinkleDir *= -1;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 240, ${s.alpha})`;
+            ctx.fill();
+        });
+
+        // Partículas doradas/cyan que flotan hacia arriba
+        sparks.forEach(p => {
+            p.y -= p.speedY;
+            p.x += p.speedX;
+            p.alpha -= 0.002;
+            if (p.y < -10 || p.alpha <= 0) {
+                p.y = canvas.height + 10;
+                p.x = Math.random() * canvas.width;
+                p.alpha = Math.random() * 0.6 + 0.2;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            const hex = p.color === '#f9d9a8' ? '249,217,168' : '57,198,214';
+            ctx.fillStyle = `rgba(${hex}, ${p.alpha})`;
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = p.color;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        });
+
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ===== PÉTALOS =====
+    const petalsContainer = document.getElementById('petals');
+    const PETAL_COUNT = 18;
+
+    function createPetal() {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.animationDuration = (Math.random() * 6 + 7) + 's';
+        petal.style.animationDelay = (Math.random() * 10) + 's';
+        petal.style.opacity = Math.random() * 0.5 + 0.2;
+        petal.style.width = (Math.random() * 8 + 6) + 'px';
+        petal.style.height = (Math.random() * 8 + 6) + 'px';
+        petalsContainer.appendChild(petal);
+    }
+
+    for (let i = 0; i < PETAL_COUNT; i++) createPetal();
+    </script>
+</body>
+</html>
