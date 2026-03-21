@@ -8,7 +8,6 @@
     <link rel="icon" href="img/flowers.png" type="image/x-icon" />
     <title>Flower</title>
     <style>
-      /* Título reposicionado arriba, sin tapar las flores */
       .titulo {
         top: 40px;
         bottom: auto !important;
@@ -19,13 +18,80 @@
         max-width: 700px;
         line-height: 1.8;
       }
+
+      /* ===== PANTALLA SPLASH ===== */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #050508;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      #splash .splash-flower {
+        font-size: 5rem;
+        animation: splashPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes splashPulse {
+        0%, 100% { transform: scale(1);    opacity: 0.8; }
+        50%       { transform: scale(1.15); opacity: 1;   }
+      }
+
+      #splash .splash-text {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        color: #fddd25;
+        font-size: clamp(0.9rem, 4vw, 1.2rem);
+        letter-spacing: 6px;
+        font-weight: bold;
+        text-align: center;
+        padding: 0 20px;
+      }
+
+      #splash .splash-hint {
+        color: rgba(255, 255, 255, 0.35);
+        font-family: Arial, sans-serif;
+        font-size: 0.75rem;
+        letter-spacing: 3px;
+        animation: blink 1.5s ease-in-out infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 0.35; }
+        50%       { opacity: 0.9; }
+      }
+
+      #splash.hidden {
+        animation: splashFadeOut 0.8s ease forwards;
+        pointer-events: none;
+      }
+
+      @keyframes splashFadeOut {
+        to { opacity: 0; }
+      }
     </style>
   </head>
   <body class="container">
-    <audio src="sound/love-zoe.mp3" autoplay></audio>
+
+    <!-- Audio sin autoplay — se activa al tocar el splash -->
+    <audio id="main-audio" src="sound/love-zoe.mp3"></audio>
+
+    <!-- Pantalla de inicio -->
+    <div id="splash">
+      <div class="splash-flower">🌻</div>
+      <div class="splash-text">TOCA PARA COMENZAR</div>
+      <div class="splash-hint">♪ con audio ♪</div>
+    </div>
 
     <h1 class="titulo">
-      Estas flores amarillas son un reflejo de la alegría que traes a mi vida.<br><br>
+      Estas flores no necesitan agua, solo que las veas y recuerdes cuánto me importas.<br><br>
     </h1>
 
     <div class="night"></div>
@@ -37,7 +103,6 @@
           <div class="flower__leaf flower__leaf--3"></div>
           <div class="flower__leaf flower__leaf--4"></div>
           <div class="flower__white-circle"></div>
-
           <div class="flower__light flower__light--1"></div>
           <div class="flower__light flower__light--2"></div>
           <div class="flower__light flower__light--3"></div>
@@ -64,7 +129,6 @@
           <div class="flower__leaf flower__leaf--3"></div>
           <div class="flower__leaf flower__leaf--4"></div>
           <div class="flower__white-circle"></div>
-
           <div class="flower__light flower__light--1"></div>
           <div class="flower__light flower__light--2"></div>
           <div class="flower__light flower__light--3"></div>
@@ -89,7 +153,6 @@
           <div class="flower__leaf flower__leaf--3"></div>
           <div class="flower__leaf flower__leaf--4"></div>
           <div class="flower__white-circle"></div>
-
           <div class="flower__light flower__light--1"></div>
           <div class="flower__light flower__light--2"></div>
           <div class="flower__light flower__light--3"></div>
@@ -147,15 +210,10 @@
       </div>
 
       <div class="grow-ans" style="--d: 2.4s">
-        <div class="flower__g-right flower__g-right--1">
-          <div class="leaf"></div>
-        </div>
+        <div class="flower__g-right flower__g-right--1"><div class="leaf"></div></div>
       </div>
-
       <div class="grow-ans" style="--d: 2.8s">
-        <div class="flower__g-right flower__g-right--2">
-          <div class="leaf"></div>
-        </div>
+        <div class="flower__g-right flower__g-right--2"><div class="leaf"></div></div>
       </div>
 
       <div class="grow-ans" style="--d: 2.8s">
@@ -239,5 +297,20 @@
     <script src="anim.js"></script>
     <script src="main.js"></script>
     <script src="butterflies.js"></script>
+
+    <script>
+      // Al tocar el splash → arrancar audio y ocultar pantalla
+      const splash = document.getElementById('splash');
+      const audio  = document.getElementById('main-audio');
+
+      splash.addEventListener('click', startExperience);
+      splash.addEventListener('touchend', startExperience, { passive: true });
+
+      function startExperience() {
+        audio.play().catch(err => console.warn('Audio error:', err));
+        splash.classList.add('hidden');
+        setTimeout(() => splash.remove(), 900);
+      }
+    </script>
   </body>
 </html>
